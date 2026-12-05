@@ -385,7 +385,7 @@ export function NewMatchForm({ liveMatchId = "", belt = null }: { liveMatchId?: 
                 aria-pressed={roundCount === n}
                 disabled={show && n !== 3}
                 title={
-                  show ? "У шоу-матча всегда три раунда" : n === 3 ? "Три раунда, как в шоу-матче" : n === 1 ? "Один раунд: MMR меняется вдвое меньше" : undefined
+                  show ? "У шоу-матча всегда три раунда" : n === 3 ? "Три раунда, как в шоу-матче" : undefined
                 }
                 onClick={() => setRounds(n)}
               >
@@ -393,7 +393,6 @@ export function NewMatchForm({ liveMatchId = "", belt = null }: { liveMatchId?: 
               </button>
             ))}
           </div>
-          {roundCount === 1 && <span className="block text-xs text-muted">В матче на один раунд MMR меняется вдвое меньше.</span>}
         </div>
       </Panel>
 

@@ -160,11 +160,6 @@ export function isShowMatch(t: Pick<Tournament, "format">): boolean {
 }
 
 /** «2 раунда», «3 раунда», «1 раунд». */
-/** K-фактор матча: в матче на один раунд рейтинг меняется вдвое слабее (как на сервере). */
-export function matchK(k: number | undefined, totalRounds: number): number | undefined {
-  return k && totalRounds === 1 ? Math.max(Math.floor(k / 2), 1) : k;
-}
-
 export function roundsLabel(n: number): string {
   return n === 1 ? "1 раунд" : `${n} раунда`;
 }
