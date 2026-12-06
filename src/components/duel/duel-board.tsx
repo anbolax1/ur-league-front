@@ -391,6 +391,7 @@ const INSET = 3; // толщина каркаса вокруг сегменто�
 const SEG_GAP = 5; // щель между сегментами, в ней горит диагональ
 const GOLD_OFFSET = 2.5; // золотая рамка вплотную к игровому табло, снаружи от его края
 const GOLD_RUN = 3.2; // секунд на проход комет по золотой рамке
+const SCORE_SHARE = 1.5; // ширина окна счёта в высотах ленты: двузначный счёт не задевает рамку
 
 interface SideGeo {
   h: number;
@@ -409,7 +410,7 @@ function sideGeometry(w: number, h: number): SideGeo {
   // Внутренний край ленты параллелен краю игрового табло и отстоит от него на SIDE_GAP.
   const gameLeft = SIDE_W - s + SIDE_GAP;
   const scoreA = INSET + 2;
-  const scoreB = scoreA + h * 1.15;
+  const scoreB = scoreA + h * SCORE_SHARE;
   return {
     h,
     s,
@@ -1012,7 +1013,7 @@ function BelowBoard({
 }) {
   const rw = w * 1.55;
   const rh = Math.round(h * 0.7);
-  const cw = rh * 3.1;
+  const cw = rh * 3.7; // вставка «Счёт серии» вмещает 10 : 10
   const s = rh * K;
   const { left, right, leftIdx } = duelSides(duel);
   const b0 = useBurst(duel.players[0].score);
