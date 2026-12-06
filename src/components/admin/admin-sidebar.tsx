@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/admin/matches", label: "Матчи" },
   { href: "/admin/news", label: "Новости" },
   { href: "/admin/overlay", label: "Оверлей" },
+  { href: "/admin/duel", label: "Табло дуэли" },
   { href: "/admin/tasks", label: "Задания и протоколы" },
   { href: "/admin/legendary", label: "Легендарки" },
   { href: "/admin/seasons", label: "Сезоны" },
