@@ -56,29 +56,64 @@ export function withDefaults(d: Partial<DuelState>): DuelState {
 }
 
 /** Игроки по сторонам: слева - синяя плашка, справа - красная. */
-export function duelSides(d: DuelState): { left: DuelPlayer; right: DuelPlayer; leftIdx: 0 | 1; rightIdx: 0 | 1 } {
+export function duelSides(d: DuelState): {
+  left: DuelPlayer;
+  right: DuelPlayer;
+  leftIdx: 0 | 1;
+  rightIdx: 0 | 1;
+} {
   const leftIdx = d.swapped ? 1 : 0;
   const rightIdx = d.swapped ? 0 : 1;
-  return { left: d.players[leftIdx], right: d.players[rightIdx], leftIdx, rightIdx };
+  return {
+    left: d.players[leftIdx],
+    right: d.players[rightIdx],
+    leftIdx,
+    rightIdx,
+  };
 }
 
-/** Страны для выбора флага; картинки лежат в /public/flags. */
-export const DUEL_FLAGS: [string, string][] = [
-  ["kz", "Казахстан"], ["ru", "Россия"], ["ua", "Украина"], ["by", "Беларусь"], ["uz", "Узбекистан"],
-  ["kg", "Кыргызстан"], ["tj", "Таджикистан"], ["tm", "Туркменистан"], ["az", "Азербайджан"], ["am", "Армения"],
-  ["ge", "Грузия"], ["md", "Молдова"], ["lv", "Латвия"], ["lt", "Литва"], ["ee", "Эстония"],
-  ["pl", "Польша"], ["de", "Германия"], ["fr", "Франция"], ["gb", "Великобритания"], ["es", "Испания"],
-  ["it", "Италия"], ["pt", "Португалия"], ["nl", "Нидерланды"], ["be", "Бельгия"], ["ch", "Швейцария"],
-  ["at", "Австрия"], ["cz", "Чехия"], ["sk", "Словакия"], ["hu", "Венгрия"], ["ro", "Румыния"],
-  ["bg", "Болгария"], ["rs", "Сербия"], ["hr", "Хорватия"], ["si", "Словения"], ["gr", "Греция"],
-  ["tr", "Турция"], ["il", "Израиль"], ["sa", "Саудовская Аравия"], ["ae", "ОАЭ"], ["ir", "Иран"],
-  ["iq", "Ирак"], ["eg", "Египет"], ["ma", "Марокко"], ["dz", "Алжир"], ["tn", "Тунис"],
-  ["us", "США"], ["ca", "Канада"], ["mx", "Мексика"], ["br", "Бразилия"], ["ar", "Аргентина"],
-  ["cl", "Чили"], ["co", "Колумбия"], ["cn", "Китай"], ["jp", "Япония"], ["kr", "Южная Корея"],
-  ["in", "Индия"], ["id", "Индонезия"], ["vn", "Вьетнам"], ["th", "Таиланд"], ["ph", "Филиппины"],
-  ["au", "Австралия"], ["nz", "Новая Зеландия"], ["za", "ЮАР"], ["ng", "Нигерия"], ["se", "Швеция"],
-  ["no", "Норвегия"], ["fi", "Финляндия"], ["dk", "Дания"], ["ie", "Ирландия"],
+/** Коды стран, для которых есть флаг в /public/flags (набор flag-icons). */
+const FLAG_CODES = `
+ad ae af ag ai al am ao aq ar as at au aw ax az ba bb bd be bf bg bh bi bj bl bm bn bo bq br bs bt bv bw by bz
+ca cc cd cf cg ch ci ck cl cm cn co cp cr cu cv cw cx cy cz de dg dj dk dm do dz ec ee eg eh er es et eu fi fj
+fk fm fo fr ga gb gd ge gf gg gh gi gl gm gn gp gq gr gs gt gu gw gy hk hm hn hr ht hu ic id ie il im in io iq
+ir is it je jm jo jp ke kg kh ki km kn kp kr kw ky kz la lb lc li lk lr ls lt lu lv ly ma mc md me mf mg mh mk
+ml mm mn mo mp mq mr ms mt mu mv mw mx my mz na nc ne nf ng ni nl no np nr nu nz om pa pe pf pg ph pk pl pm pn
+pr ps pt pw py qa re ro rs ru rw sa sb sc sd se sg sh si sj sk sl sm sn so sr ss st sv sx sy sz tc td tf tg th
+tj tk tl tm tn to tr tt tv tw tz ua ug um un us uy uz va vc ve vg vi vn vu wf ws xk ye yt za zm zw
+`
+  .trim()
+  .split(/\s+/);
+
+/** Частые у нас страны - в начале списка, остальные по алфавиту. */
+export const POPULAR_FLAGS = [
+  "kz",
+  "ru",
+  "ua",
+  "by",
+  "uz",
+  "kg",
+  "tj",
+  "tm",
+  "az",
+  "am",
+  "ge",
+  "md",
+  "tr",
 ];
+
+/** Страны для выбора флага с русскими названиями из встроенного справочника браузера. */
+export function duelFlagOptions(): {
+  popular: [string, string][];
+  all: [string, string][];
+} {
+  const dn = new Intl.DisplayNames(["ru"], { type: "region" });
+  const name = (c: string) => dn.of(c.toUpperCase()) ?? c.toUpperCase();
+  const all = FLAG_CODES.map((c) => [c, name(c)] as [string, string]).sort(
+    (x, y) => x[1].localeCompare(y[1], "ru"),
+  );
+  return { popular: POPULAR_FLAGS.map((c) => [c, name(c)]), all };
+}
 
 const POLL_MS = 5000;
 
@@ -113,8 +148,12 @@ export function useDuelFeed(): DuelState {
       }
       ws.onmessage = (ev) => {
         try {
-          const o = JSON.parse(ev.data as string) as { type?: string; duel?: DuelState };
-          if (o.type === "duel" && o.duel?.players) setDuel(withDefaults(o.duel));
+          const o = JSON.parse(ev.data as string) as {
+            type?: string;
+            duel?: DuelState;
+          };
+          if (o.type === "duel" && o.duel?.players)
+            setDuel(withDefaults(o.duel));
         } catch {
           /* не наше сообщение */
         }

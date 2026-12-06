@@ -1,6 +1,12 @@
 "use client";
 
-import { useId, useState, type CSSProperties } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { duelSides, type DuelPlayer, type DuelState } from "@/lib/duel";
 
 /* Табло дуэли вокруг игрового табло PUBG Mobile (три скошенных блока «киллы · Цель/время · киллы»).
@@ -325,6 +331,8 @@ function Flag({ code }: { code: string }) {
   );
 }
 
+const NAME_MIN_SHARE = 0.6; // насколько можно уменьшить шрифт длинного ника, прежде чем резать многоточием
+
 function Name({
   name,
   size,
@@ -334,10 +342,29 @@ function Name({
   size: number;
   right: boolean;
 }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  // Длинный ник сначала уменьшается, чтобы поместиться в плашку целиком.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = ref.current;
+      if (!el) return;
+      let fs = size;
+      el.style.fontSize = `${fs}px`;
+      while (el.scrollWidth > el.clientWidth && fs > size * NAME_MIN_SHARE) {
+        fs -= 1;
+        el.style.fontSize = `${fs}px`;
+      }
+    };
+    fit();
+    // Шрифт грузится позже первого показа - после загрузки ширина ника другая.
+    document.fonts?.ready.then(fit);
+  }, [name, size]);
   return (
     <span
+      ref={ref}
       className={`min-w-0 truncate font-display font-bold uppercase italic leading-none tracking-wide text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.75)] ${right ? "text-right" : ""}`}
-      style={{ fontSize: size }}
+      // Курсив выступает за правый край строки: без запаса обрезка срезала бы последнюю букву.
+      style={{ fontSize: size, paddingRight: "0.18em" }}
     >
       {name || "—"}
     </span>

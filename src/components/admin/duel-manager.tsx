@@ -7,7 +7,7 @@ import { SectionHead } from "@/components/ui/section-head";
 import { DuelStage } from "@/components/duel/duel-board";
 import {
   DEFAULT_DUEL,
-  DUEL_FLAGS,
+  duelFlagOptions,
   DUEL_NAME_MAX,
   DUEL_SCORE_MAX,
   duelSides,
@@ -18,6 +18,7 @@ import {
   type DuelState,
 } from "@/lib/duel";
 
+const FLAGS = duelFlagOptions();
 const SAVE_DELAY_MS = 400; // ник и подгонка уходят на сервер после паузы в наборе
 const PREVIEW_SCALE = 0.5; // превью - верх кадра 1920 в половину размера
 
@@ -72,11 +73,20 @@ function PlayerCard({
           onChange={(e) => onFlag(e.target.value)}
         >
           <option value="">Без флага</option>
-          {DUEL_FLAGS.map(([code, name]) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
+          <optgroup label="Частые">
+            {FLAGS.popular.map(([code, name]) => (
+              <option key={code} value={code}>
+                {name}
+              </option>
+            ))}
+          </optgroup>
+          <optgroup label="Все страны">
+            {FLAGS.all.map(([code, name]) => (
+              <option key={`all-${code}`} value={code}>
+                {name}
+              </option>
+            ))}
+          </optgroup>
         </select>
       </label>
       <div className="flex items-center gap-3">
@@ -143,7 +153,9 @@ export function DuelManager() {
     commit({ ...duel, players }, debounce);
   }
 
-  const setFit = (key: keyof DuelFit, v: number) => Number.isFinite(v) && commit({ ...duel, fit: { ...duel.fit, [key]: v } }, true);
+  const setFit = (key: keyof DuelFit, v: number) =>
+    Number.isFinite(v) &&
+    commit({ ...duel, fit: { ...duel.fit, [key]: v } }, true);
 
   const bump = (idx: 0 | 1, d: number) =>
     patch(idx, {
@@ -161,7 +173,8 @@ export function DuelManager() {
 
   const { leftIdx, rightIdx } = duelSides(duel);
   // Высота превью: табло и лента под ним с запасом под свечение.
-  const previewH = Math.max(0, duel.fit.top) + duel.fit.h * duel.fit.scale * 2 + 40;
+  const previewH =
+    Math.max(0, duel.fit.top) + duel.fit.h * duel.fit.scale * 2 + 40;
 
   return (
     <div className="flex flex-col gap-4">
@@ -181,8 +194,21 @@ export function DuelManager() {
           ))}
         </div>
         <div className="mb-4 overflow-x-auto rounded-lg bg-[#2a2e38] p-3">
-          <div style={{ width: 1920 * PREVIEW_SCALE, height: previewH * PREVIEW_SCALE }} className="overflow-hidden">
-            <div className="relative origin-top-left" style={{ width: 1920, height: previewH, transform: `scale(${PREVIEW_SCALE})` }}>
+          <div
+            style={{
+              width: 1920 * PREVIEW_SCALE,
+              height: previewH * PREVIEW_SCALE,
+            }}
+            className="overflow-hidden"
+          >
+            <div
+              className="relative origin-top-left"
+              style={{
+                width: 1920,
+                height: previewH,
+                transform: `scale(${PREVIEW_SCALE})`,
+              }}
+            >
               <DuelStage duel={duel} ghost />
             </div>
           </div>
@@ -222,10 +248,13 @@ export function DuelManager() {
           </>
         )}
         <details className="mt-4">
-          <summary className="cursor-pointer text-sm font-semibold">Подгонка под игровое табло</summary>
+          <summary className="cursor-pointer text-sm font-semibold">
+            Подгонка под игровое табло
+          </summary>
           <p className="mt-2 text-sm text-muted">
-            Если в OBS плашки встали не вплотную к игровому счёту или залезают на него - поправьте размер игрового
-            табло в пикселях кадра 1920×1080. Изменения сразу видны в эфире.
+            Если в OBS плашки встали не вплотную к игровому счёту или залезают
+            на него - поправьте размер игрового табло в пикселях кадра
+            1920×1080. Изменения сразу видны в эфире.
           </p>
           <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
             {FIT_FIELDS.map(([key, label, step]) => (
@@ -241,12 +270,17 @@ export function DuelManager() {
               </label>
             ))}
           </div>
-          <button type="button" className="btn mt-3" onClick={() => save({ ...duel, fit: DEFAULT_DUEL.fit })}>
+          <button
+            type="button"
+            className="btn mt-3"
+            onClick={() => save({ ...duel, fit: DEFAULT_DUEL.fit })}
+          >
             Вернуть по умолчанию
           </button>
         </details>
         <p className="mt-4 text-sm text-muted">
-          Ссылка для OBS: <code>/overlay/duel</code> - источник «Браузер», 1920×1080.
+          Ссылка для OBS: <code>/overlay/duel</code> - источник «Браузер»,
+          1920×1080.
         </p>
       </Panel>
     </div>
